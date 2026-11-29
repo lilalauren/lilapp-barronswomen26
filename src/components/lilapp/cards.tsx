@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode, type Ref } from "react";
-import { Check, ChevronRight, ChevronUp, X } from "lucide-react";
+import { Check, ChevronRight, X } from "lucide-react";
 
 import type { ScheduleRow } from "@/lib/airtable.server";
 import { cardTitle, isNoCoverage, sessionTitleOf } from "@/lib/schedule";
@@ -48,6 +48,51 @@ export function RushSocial({ row, className }: { row: ScheduleRow; className?: s
   );
 }
 
+/** Catalyst: a small PHOTOGRAPHERS label with the names large and bold. */
+function CardPhotographers({ names, className }: { names: string[]; className?: string }) {
+  if (names.length === 0) return null;
+  return (
+    <div className={className}>
+      <p className="label-caps text-[10px] text-subtle">Photographers</p>
+      <p className="text-[17px] leading-snug font-bold text-foreground">{names.join(" · ")}</p>
+    </div>
+  );
+}
+
+/**
+ * Sabbatical's call time: when there's a Call Time it sits on top, dark and bold, with the
+ * event time lighter underneath. Otherwise just the event time.
+ */
+function CallEventTimes({ row, className }: { row: ScheduleRow; className?: string }) {
+  if (!row.callTime) {
+    return (
+      <p
+        className={cn(
+          "text-[14px] leading-snug font-semibold whitespace-nowrap text-foreground tabular-nums",
+          className,
+        )}
+      >
+        {row.time || "Time TBD"}
+      </p>
+    );
+  }
+  return (
+    <dl
+      className={cn(
+        "grid w-fit grid-cols-[auto_auto] items-baseline gap-x-3 leading-snug whitespace-nowrap tabular-nums",
+        className,
+      )}
+    >
+      <dt className="border-r border-border pr-3 text-[12px] font-semibold text-foreground">
+        Call
+      </dt>
+      <dd className="text-[16px] font-bold text-foreground">{row.callTime}</dd>
+      <dt className="border-r border-border pr-3 text-[12px] text-muted-foreground">Event</dt>
+      <dd className="text-[15px] text-muted-foreground">{row.time || "Time TBD"}</dd>
+    </dl>
+  );
+}
+
 /** One-line version of a finished card: chevron, time, function. */
 function PastLine({
   time,
@@ -90,11 +135,14 @@ function usePastToggle(past: boolean) {
 export function ScheduleCard({
   row,
   past,
+  active,
   autoOpen,
   cardRef,
 }: {
   row: ScheduleRow;
   past: boolean;
+  /** The function on right now: outlined, with a NOW pill. */
+  active?: boolean;
   /** Sabbatical's "Happening Now": open the details by themselves (once per function). */
   autoOpen?: boolean;
   cardRef?: Ref<HTMLElement>;
@@ -126,40 +174,40 @@ export function ScheduleCard({
       className={cn(
         "card scroll-mt-44",
         row.rushSocial && "border-l-4 border-l-rush",
+        active && "outline-2 outline-primary/70",
         (past || noCoverage) && "opacity-55",
       )}
     >
+      {/* Sabbatical: the whole card is one button, with a big › on the right. */}
       <button
         type="button"
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
-        className="block w-full p-4 pb-2 text-left"
+        aria-label={`Open details for ${cardTitle(row)}`}
+        className="flex w-full items-center gap-3 p-4 text-left"
       >
-        <div className="flex items-start justify-between gap-3">
-          <p className="text-[14px] leading-snug font-semibold text-foreground tabular-nums">
-            {row.time || "Time TBD"}
-          </p>
-          {label ? <PriorityLabel priority={label} /> : null}
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1.5">
+            <CallEventTimes row={row} />
+            {active ? (
+              <span className="shrink-0 rounded-full bg-primary px-2 py-0.5 text-[10.5px] font-semibold tracking-[0.06em] text-primary-foreground uppercase">
+                Now
+              </span>
+            ) : label ? (
+              <PriorityLabel priority={label} />
+            ) : null}
+          </div>
+          <h3 className="mt-1.5 text-[17px] leading-snug font-semibold text-foreground">
+            {cardTitle(row)}
+          </h3>
+          <SessionTitle row={row} className="line-clamp-2" />
+          {row.location ? (
+            <p className="mt-0.5 text-[15px] leading-snug text-muted-foreground">{row.location}</p>
+          ) : null}
+          <CardPhotographers names={row.photographers} className="mt-2.5" />
+          <RushSocial row={row} className="mt-2.5" />
         </div>
-        <h3 className="mt-1.5 text-[17px] leading-snug font-semibold text-foreground">
-          {cardTitle(row)}
-        </h3>
-        <SessionTitle row={row} className="line-clamp-2" />
-        {row.location ? (
-          <p className="mt-0.5 text-[15px] leading-snug text-muted-foreground">{row.location}</p>
-        ) : null}
-        <Photographers names={row.photographers} className="mt-2" />
-        <RushSocial row={row} className="mt-2.5" />
-      </button>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        aria-haspopup="dialog"
-        aria-label={`Open details for ${row.func}`}
-        className="flex min-h-10 w-full items-center justify-center gap-1 pb-2 text-[13px] font-semibold text-primary"
-      >
-        Details
-        <ChevronUp aria-hidden className="size-4" strokeWidth={2.5} />
+        <ChevronRight aria-hidden className="size-7 shrink-0 text-primary" strokeWidth={2.75} />
       </button>
       <ScheduleSheet
         open={open}
@@ -204,8 +252,8 @@ function ScheduleSheet({
           {row.location ? (
             <p className="mt-1 text-[15px] leading-snug text-muted-foreground">{row.location}</p>
           ) : null}
-          <p className="mt-3 text-[15px] font-semibold text-foreground">{row.time}</p>
-          <Photographers names={row.photographers} className="mt-1.5" />
+          <CallEventTimes row={row} className="mt-3" />
+          <CardPhotographers names={row.photographers} className="mt-2.5" />
           {named.length && !row.photographerConfirmed ? (
             <p className="mt-0.5 text-[12px] text-subtle">Photographer not yet confirmed</p>
           ) : null}
@@ -238,7 +286,7 @@ function ScheduleSheet({
         </section>
       ) : null}
       <LinesBlock label="Speakers" text={row.speakers} />
-      <LinesBlock label="Run of Show" text={row.runOfShow} />
+      <LongLines label="Run of Show" text={row.runOfShow} />
       {row.shotList ? <ShotList id={row.id} label="Shot List" text={row.shotList} /> : null}
       <LinesBlock label="Notes" text={row.notes} />
     </DetailSheet>
@@ -280,11 +328,40 @@ export function DetailSheet({
             </button>
           </div>
         </header>
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
-          <div className="space-y-6">{children}</div>
+        <div className="relative flex min-h-0 flex-1 flex-col">
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-4 pb-[calc(2.5rem+env(safe-area-inset-bottom))]">
+            <div className="space-y-6">{children}</div>
+          </div>
+          {/* A soft fade at the bottom says there's more to scroll. */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-background to-transparent"
+          />
         </div>
       </DrawerContent>
     </Drawer>
+  );
+}
+
+/** Long text (Run of Show): the first 5 lines, then "N more lines · tap to see all". */
+function LongLines({ label, text }: { label: string; text?: string }) {
+  const [all, setAll] = useState(false);
+  if (!text) return null;
+  const lines = text.split("\n");
+  const LIMIT = 5;
+  if (lines.length <= LIMIT + 1 || all) return <LinesBlock label={label} text={text} />;
+  return (
+    <section>
+      <h4 className="label-caps mb-1 font-bold text-foreground">{label}</h4>
+      <Lines text={lines.slice(0, LIMIT).join("\n")} />
+      <button
+        type="button"
+        onClick={() => setAll(true)}
+        className="mt-1 min-h-10 text-[14px] font-semibold text-primary"
+      >
+        {lines.length - LIMIT} more lines · tap to see all
+      </button>
+    </section>
   );
 }
 

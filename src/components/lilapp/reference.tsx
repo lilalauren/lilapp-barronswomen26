@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { ChevronUp } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { DetailSheet } from "./cards";
@@ -65,19 +65,11 @@ export function RefCard({
             type="button"
             onClick={() => setOpen(true)}
             aria-haspopup="dialog"
-            className="block w-full p-4 pb-2 text-left"
-          >
-            {face}
-          </button>
-          <button
-            type="button"
-            onClick={() => setOpen(true)}
-            aria-haspopup="dialog"
             aria-label={`Open details for ${title}`}
-            className="flex min-h-10 w-full items-center justify-center gap-1 pb-2 text-[13px] font-semibold text-primary"
+            className="flex w-full items-center gap-3 p-4 text-left"
           >
-            Details
-            <ChevronUp aria-hidden className="size-4" strokeWidth={2.5} />
+            <div className="min-w-0 flex-1">{face}</div>
+            <ChevronRight aria-hidden className="size-7 shrink-0 text-primary" strokeWidth={2.75} />
           </button>
           <DetailSheet open={open} onClose={() => setOpen(false)} title={title}>
             {children}

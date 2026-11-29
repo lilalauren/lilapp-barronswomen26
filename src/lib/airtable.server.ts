@@ -87,6 +87,8 @@ export type ScheduleRow = {
   sort: number | null;
   day: string; // "Throughout" | "Tue Dec 1" | …
   time: string;
+  /** "Call Time": when the team needs to be there (blank when the event time is enough). */
+  callTime: string;
   coverageWindow: string;
   location: string;
   type: string;
@@ -194,6 +196,7 @@ export function tripFromRecords(raw: Partial<Record<TableKey, AirtableRecord[] |
       sort: num(f["Sort"]),
       day: str(f["Day"]),
       time: str(f["Time"]),
+      callTime: str(f["Call Time"]),
       coverageWindow: str(f["Coverage Window"]),
       location: str(f["Location"]),
       type: str(f["Type"]),

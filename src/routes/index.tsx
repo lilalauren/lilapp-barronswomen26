@@ -120,9 +120,9 @@ function FullSchedule({
   const grouped = useMemo(() => groupByDay(rows), [rows]);
 
   // Open on the function happening now, or the next one up.
-  const target = useMemo(() => {
+  const { target, nowId } = useMemo(() => {
     const { happening, upNext } = nowAndNext(rows, now);
-    return (happening ?? upNext)?.id ?? null;
+    return { target: (happening ?? upNext)?.id ?? null, nowId: happening?.id ?? null };
   }, [rows, now]);
   const targetRef = useRef<HTMLElement | null>(null);
   // When a function finishes (its card goes light and folds), the list moves up so the
@@ -177,6 +177,7 @@ function FullSchedule({
                   key={row.id}
                   row={row}
                   past={isEventPast(row, now)}
+                  active={row.id === nowId}
                   cardRef={row.id === target ? targetRef : undefined}
                 />
               ))}
@@ -223,7 +224,7 @@ function MySchedule({ data }: { data: TripData }) {
       {happening ? (
         <section className="mt-4">
           <h3 className="ui-label mb-2">Happening Now</h3>
-          <ScheduleCard row={happening} past={false} autoOpen />
+          <ScheduleCard row={happening} past={false} active autoOpen />
         </section>
       ) : null}
       {upNext ? (

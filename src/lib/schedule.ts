@@ -39,7 +39,10 @@ export function groupByDay(rows: ScheduleRow[]): Array<[string, ScheduleRow[]]> 
   return days.map((d) => [d, rows.filter((r) => r.day === d)]);
 }
 
-/** What's on now and the next timed function to start (skipping No Coverage rows). */
+/**
+ * What's on now and the next function to get to (skipping No Coverage rows). The countdown
+ * runs to the Call Time when there is one, since that's when the team has to be there.
+ */
 export function nowAndNext(
   rows: ScheduleRow[],
   now: Date = new Date(),
@@ -49,7 +52,7 @@ export function nowAndNext(
   let upNext: ScheduleRow | null = null;
   let best: number | null = null;
   for (const r of covered) {
-    const m = minutesUntil(r, now);
+    const m = minutesUntil({ day: r.day, time: r.callTime || r.time }, now);
     if (m != null && m > 0 && (best == null || m < best)) {
       best = m;
       upNext = r;

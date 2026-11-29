@@ -20,6 +20,7 @@ const row = (over: Partial<ScheduleRow>): ScheduleRow => ({
   sort: 0,
   day: "Thu Dec 3",
   time: "",
+  callTime: "",
   coverageWindow: "",
   location: "",
   type: "",
@@ -178,5 +179,17 @@ describe("card titles", () => {
     assert.equal(cardTitle(gs), "General Session");
     assert.equal(cardTitle({ ...gs, sessionTitle: "Title TBA" }), gs.func);
     assert.equal(sessionTitleOf({ sessionTitle: "Title TBA" }), "");
+  });
+});
+
+describe("call times", () => {
+  it("counts down to the call time when there is one", () => {
+    const rows = [
+      row({ id: "hof", day: "Tue Dec 1", time: "6:15 PM - 9:00 PM", callTime: "5:45 PM" }),
+    ];
+    // 5:00 PM ET on Dec 1 = 22:00 UTC
+    const { upNext, minutes } = nowAndNext(rows, new Date("2026-12-01T22:00:00Z"));
+    assert.equal(upNext?.id, "hof");
+    assert.equal(minutes, 45);
   });
 });
