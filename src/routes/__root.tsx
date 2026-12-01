@@ -97,14 +97,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       // Link previews (iMessage, WhatsApp) need the full address of the image.
       {
         property: "og:image",
-        content: "https://lilapp-barronswomen.netlify.app/barrons-preview.png",
+        content: "https://lilappbarronswomen26.netlify.app/barrons-preview.png",
       },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
       { name: "twitter:card", content: "summary_large_image" },
       {
         name: "twitter:image",
-        content: "https://lilapp-barronswomen.netlify.app/barrons-preview.png",
+        content: "https://lilappbarronswomen26.netlify.app/barrons-preview.png",
       },
     ],
     links: [
