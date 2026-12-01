@@ -1,7 +1,7 @@
 import type { ScheduleRow } from "./airtable.server";
 import { isEventPast, isHappeningNow, minutesUntil } from "./time";
 
-/** Team dropdown, in Lauren's order. "All Team" is the empty value. */
+/** Team dropdown, in Lauren's order. "All" is the empty value. */
 export const TEAM = ["Rich", "Gabrielle", "Heather"] as const;
 
 /** Day dropdown, in Lauren's order. */
@@ -12,7 +12,7 @@ const norm = (s: string) => s.trim().toLowerCase();
 /**
  * Team filter. A person sees rows where the Photographer field names them, plus every
  * RUSH SOCIAL row whose "Key Shots By" is them (Rich takes all Rush Social key shots).
- * TBD rows only appear under All Team.
+ * TBD rows only appear under All.
  */
 export function isAssigned(row: ScheduleRow, person: string): boolean {
   const p = norm(person);

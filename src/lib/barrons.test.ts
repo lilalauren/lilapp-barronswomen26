@@ -85,7 +85,7 @@ describe("team filter", () => {
     assert.equal(isAssigned(rush, "Heather"), false);
   });
 
-  it("shows TBD rows only under All Team", () => {
+  it("shows TBD rows only under All", () => {
     const tbd = row({ photographers: ["TBD"] });
     assert.deepEqual(filterRows([tbd], "", "").length, 1);
     assert.deepEqual(filterRows([tbd], "Rich", "").length, 0);

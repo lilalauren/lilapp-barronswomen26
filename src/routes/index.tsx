@@ -144,7 +144,7 @@ function FullSchedule({
     <>
       <div className="flex gap-2">
         <SelectBox label="Team member" value={who} onChange={onWho}>
-          <option value="">All Team</option>
+          <option value="">All</option>
           {TEAM.map((n) => (
             <option key={n} value={n}>
               {n}
